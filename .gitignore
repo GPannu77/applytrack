@@ -1,0 +1,16 @@
+# Python virtual environment and bytecode
+backend/venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+backend/.env
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Logs and macOS metadata
+*.log
+.DS_Store
