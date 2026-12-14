@@ -1,0 +1,36 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f2937;
+  background: #f4f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --page-bg: #f4f6f8;
+  --card-bg: #ffffff;
+  --text: #1f2937;
+  --muted-text: #667085;
+  --border: #d8dee8;
+  --primary: #3157a4;
+  --success: #176b3a;
+  --danger: #a32929;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --radius: 0.75rem;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--page-bg); }
+button { font: inherit; }
+.container { width: min(100% - 2rem, 720px); margin: 0 auto; padding: var(--space-4) 0; }
+.page-header { margin-bottom: var(--space-3); }
+.page-header h1 { margin: 0; color: var(--text); }
+.muted { margin: var(--space-1) 0 0; color: var(--muted-text); }
+.card { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); box-shadow: 0 4px 14px rgb(31 41 55 / 5%); }
+.card h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+.message { margin: 0 0 var(--space-2); }
+.message-success { color: var(--success); }
+.message-error { color: var(--danger); }
+button { padding: 0.6rem 1rem; border: 0; border-radius: 0.45rem; background: var(--primary); color: white; cursor: pointer; }
+button:disabled { cursor: wait; opacity: 0.65; }
+button:focus-visible { outline: 3px solid #9bb8f5; outline-offset: 2px; }
