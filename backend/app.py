@@ -42,5 +42,4 @@ def internal_server_error(_error):
 
 
 if __name__ == "__main__":
-    # Debug mode is for local development only and must be off in production.
     app.run(host="127.0.0.1", port=5000, debug=True)
