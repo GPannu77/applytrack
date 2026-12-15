@@ -13,7 +13,7 @@ NOTES_MAX_LENGTH = 5000
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def validate_application(data):
+def validate_application(data, require_status=False):
     """Return normalized fields and field errors for an incoming JSON value."""
     fields = (
         "company_name", "job_title", "location", "job_url",
@@ -54,7 +54,11 @@ def validate_application(data):
 
     if "status" not in errors:
         if cleaned["status"] is None:
-            cleaned["status"] = "Applied"
+            if require_status:
+                # PUT replaces the whole record, so missing status must not silently reset it.
+                errors["status"] = "Status is required"
+            else:
+                cleaned["status"] = "Applied"
         elif cleaned["status"] not in ALLOWED_STATUSES:
             errors["status"] = "Status must be Applied, Interview, Offer, or Rejected"
 
