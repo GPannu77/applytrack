@@ -1,8 +1,12 @@
-"""Flask application and database health check."""
+"""Flask application and API routes."""
 from flask import Flask, jsonify
 import db
+from routes.applications import applications_bp
 
 app = Flask(__name__)
+# Limit request size to protect the API from unexpectedly large request bodies.
+app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+app.register_blueprint(applications_bp)
 
 
 @app.get("/api/health")
@@ -36,10 +40,16 @@ def method_not_allowed(_error):
     return jsonify(error="Method not allowed"), 405
 
 
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify(error="Request too large"), 413
+
+
 @app.errorhandler(500)
 def internal_server_error(_error):
     return jsonify(error="Internal server error"), 500
 
 
 if __name__ == "__main__":
+    # Debug mode is for local development only and must be off in production.
     app.run(host="127.0.0.1", port=5000, debug=True)
