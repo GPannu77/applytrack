@@ -12,6 +12,16 @@
   --primary: #3157a4;
   --success: #176b3a;
   --danger: #a32929;
+  --status-applied: #174a8b;
+  --status-applied-bg: #e5efff;
+  --status-interview: #805400;
+  --status-interview-bg: #fff2cc;
+  --status-offer: #176b3a;
+  --status-offer-bg: #e3f5e9;
+  --status-rejected: #a32929;
+  --status-rejected-bg: #fde8e7;
+  --status-unknown: #475467;
+  --status-unknown-bg: #eef1f5;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -22,15 +32,31 @@
 * { box-sizing: border-box; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--page-bg); }
 button { font: inherit; }
-.container { width: min(100% - 2rem, 720px); margin: 0 auto; padding: var(--space-4) 0; }
+.container { width: min(100% - 2rem, 1100px); margin: 0 auto; padding: var(--space-4) 0; }
 .page-header { margin-bottom: var(--space-3); }
 .page-header h1 { margin: 0; color: var(--text); }
 .muted { margin: var(--space-1) 0 0; color: var(--muted-text); }
 .card { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); box-shadow: 0 4px 14px rgb(31 41 55 / 5%); }
-.card h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.section-heading h2 { margin: 0; font-size: 1.15rem; }
+.count { margin: 0; font-size: 0.9rem; }
 .message { margin: 0 0 var(--space-2); }
 .message-success { color: var(--success); }
 .message-error { color: var(--danger); }
 button { padding: 0.6rem 1rem; border: 0; border-radius: 0.45rem; background: var(--primary); color: white; cursor: pointer; }
-button:disabled { cursor: wait; opacity: 0.65; }
-button:focus-visible { outline: 3px solid #9bb8f5; outline-offset: 2px; }
+button:focus-visible, a:focus-visible { outline: 3px solid #9bb8f5; outline-offset: 2px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font: inherit; }
+thead { color: var(--muted-text); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+th, td { padding: 0.85rem 0.75rem; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:hover { background: #f8fafc; }
+tbody tr:last-child td { border-bottom: 0; }
+td a { color: var(--primary); text-decoration: underline; text-underline-offset: 0.15em; }
+.badge { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.badge-applied { color: var(--status-applied); background: var(--status-applied-bg); }
+.badge-interview { color: var(--status-interview); background: var(--status-interview-bg); }
+.badge-offer { color: var(--status-offer); background: var(--status-offer-bg); }
+.badge-rejected { color: var(--status-rejected); background: var(--status-rejected-bg); }
+.badge-unknown { color: var(--status-unknown); background: var(--status-unknown-bg); }

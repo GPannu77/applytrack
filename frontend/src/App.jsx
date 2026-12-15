@@ -1,42 +1,57 @@
 import { useEffect, useState } from 'react'
-import { getHealth } from './api.js'
+import { getApplications } from './api.js'
+import ApplicationTable from './components/ApplicationTable.jsx'
 
 function App() {
-  const [health, setHealth] = useState({ state: 'loading' })
+  const [applications, setApplications] = useState([])
+  const [status, setStatus] = useState('loading')
+  const [errorMessage, setErrorMessage] = useState('')
 
-  // Start the first check without changing the initial loading state.
+  // Keep a reusable reload function for later create, update, and delete actions.
+  async function loadApplications() {
+    try {
+      const records = await getApplications()
+      setApplications(records)
+      setErrorMessage('')
+      setStatus('success')
+    } catch (error) {
+      setErrorMessage(error.message)
+      setStatus('error')
+    }
+  }
+
   useEffect(() => {
     let ignore = false
 
-    // Only update this component if this effect instance is still active.
-    getHealth()
-      .then((result) => {
+    // Keep the initial request here so a cleaned-up StrictMode run cannot update state.
+    getApplications()
+      .then((records) => {
         if (!ignore) {
-          setHealth({ state: result.ok ? 'success' : 'unavailable' })
+          setApplications(records)
+          setErrorMessage('')
+          setStatus('success')
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (!ignore) {
-          setHealth({ state: 'offline' })
+          setErrorMessage(error.message)
+          setStatus('error')
         }
       })
 
-    // Ignore results from an old effect, including StrictMode's first dev run.
     return () => {
       ignore = true
     }
   }, [])
 
-  async function checkAgain() {
-    setHealth({ state: 'loading' })
-
-    try {
-      const result = await getHealth()
-      setHealth({ state: result.ok ? 'success' : 'unavailable' })
-    } catch {
-      setHealth({ state: 'offline' })
-    }
+  async function tryAgain() {
+    setStatus('loading')
+    await loadApplications()
   }
+
+  const countLabel = applications.length === 1
+    ? '1 application'
+    : `${applications.length} applications`
 
   return (
     <main className="container">
@@ -45,29 +60,24 @@ function App() {
         <p className="muted">Job application tracker</p>
       </header>
 
-      <section className="card" aria-labelledby="system-status-title">
-        <h2 id="system-status-title">System status</h2>
-        {health.state === 'loading' && (
-          <p className="message" role="status">Checking connection...</p>
+      <section className="card" aria-labelledby="applications-title">
+        <div className="section-heading">
+          <h2 id="applications-title">Applications</h2>
+          {status === 'success' && <p className="muted count">{countLabel}</p>}
+        </div>
+        {status === 'loading' && <p className="message" role="status">Loading applications...</p>}
+        {status === 'error' && (
+          <div>
+            <p className="message message-error" role="alert">{errorMessage}</p>
+            <button type="button" onClick={tryAgain}>Try again</button>
+          </div>
         )}
-        {health.state === 'success' && (
-          <p className="message message-success" role="status">
-            API connected. Database connected.
-          </p>
+        {status === 'success' && applications.length === 0 && (
+          <p className="message">No applications yet.</p>
         )}
-        {health.state === 'unavailable' && (
-          <p className="message message-error" role="alert">
-            API is running, but the database is unavailable.
-          </p>
+        {status === 'success' && applications.length > 0 && (
+          <ApplicationTable applications={applications} />
         )}
-        {health.state === 'offline' && (
-          <p className="message message-error" role="alert">
-            Cannot reach the API. Is the Flask server running?
-          </p>
-        )}
-        <button type="button" onClick={checkAgain} disabled={health.state === 'loading'}>
-          Check again
-        </button>
       </section>
     </main>
   )
