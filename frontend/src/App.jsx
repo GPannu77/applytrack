@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { createApplication, getApplications, updateApplication } from './api.js'
+import { createApplication, deleteApplication, getApplications, updateApplication } from './api.js'
 import ApplicationForm from './components/ApplicationForm.jsx'
 import ApplicationTable from './components/ApplicationTable.jsx'
+import ConfirmDeleteDialog from './components/ConfirmDeleteDialog.jsx'
 import Modal from './components/Modal.jsx'
 
 function App() {
@@ -82,6 +83,18 @@ function App() {
     await refreshApplications()
   }
 
+  async function handleDelete(application) {
+    try {
+      await deleteApplication(application.id)
+    } catch (error) {
+      // A 404 means it was already deleted, which is the outcome we wanted.
+      if (error.status !== 404) throw error
+    }
+
+    setModal(null)
+    await refreshApplications()
+  }
+
   const countLabel = applications.length === 1
     ? '1 application'
     : `${applications.length} applications`
@@ -118,11 +131,18 @@ function App() {
         )}
         {status === 'success' && applications.length > 0 && (
           <ApplicationTable applications={applications}
-            onEdit={(application) => { setModalBusy(false); setModal({ mode: 'edit', application }) }} />
+            onEdit={(application) => { setModalBusy(false); setModal({ mode: 'edit', application }) }}
+            onDelete={(application) => setModal({ mode: 'delete', application })} />
         )}
       </section>
 
-      {modal && (
+      {modal?.mode === 'delete' && (
+        <ConfirmDeleteDialog key={`delete-${modal.application.id}`}
+          application={modal.application}
+          onConfirm={() => handleDelete(modal.application)}
+          onCancel={() => setModal(null)} />
+      )}
+      {(modal?.mode === 'add' || modal?.mode === 'edit') && (
         <Modal key={modalKey} title={modalTitle} busy={modalBusy}
           onClose={() => { if (!modalBusy) { setModal(null); setModalBusy(false) } }}>
           <ApplicationForm application={modal.mode === 'edit' ? modal.application : null}

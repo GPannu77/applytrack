@@ -103,3 +103,9 @@ td a { color: var(--primary); text-decoration: underline; text-underline-offset:
   }
   .form-error { grid-column: 1; }
 }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger-quiet { border-color: #efc5c3; background: #fff; color: var(--danger); }
+.row-actions { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.actions-cell { white-space: nowrap; }
+.delete-content > p { margin: 0 0 var(--space-2); }
+.delete-footer { display: flex; justify-content: flex-end; gap: var(--space-1); margin-top: var(--space-3); }

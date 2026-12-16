@@ -5,7 +5,7 @@ function displayValue(value) {
   return value ? value : '—'
 }
 
-function ApplicationTable({ applications, onEdit }) {
+function ApplicationTable({ applications, onEdit, onDelete }) {
   return (
     <div className="table-scroll">
       <table>
@@ -24,6 +24,7 @@ function ApplicationTable({ applications, onEdit }) {
           {applications.map((application) => {
             const safeJobUrl = /^https?:\/\//.test(application.job_url || '')
             const editLabel = `Edit ${application.company_name}, ${application.job_title}`
+            const deleteLabel = `Delete ${application.company_name}, ${application.job_title}`
 
             return (
               <tr key={application.id}>
@@ -39,11 +40,17 @@ function ApplicationTable({ applications, onEdit }) {
                 <td>{formatDate(application.application_date)}</td>
                 <td><StatusBadge status={application.status} /></td>
                 <td>{formatDate(application.follow_up_date)}</td>
-                <td>
-                  <button className="btn btn-secondary btn-small" type="button"
-                    aria-label={editLabel} onClick={() => onEdit(application)}>
-                    Edit
-                  </button>
+                <td className="actions-cell">
+                  <div className="row-actions">
+                    <button className="btn btn-secondary btn-small" type="button"
+                      aria-label={editLabel} onClick={() => onEdit(application)}>
+                      Edit
+                    </button>
+                    <button className="btn btn-danger-quiet btn-small" type="button"
+                      aria-label={deleteLabel} onClick={() => onDelete(application)}>
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             )
