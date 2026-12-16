@@ -5,6 +5,9 @@ from urllib.parse import urlparse
 
 # Named limits keep API rules easy to review and reuse.
 ALLOWED_STATUSES = ("Applied", "Interview", "Offer", "Rejected")
+INVALID_STATUS_MESSAGE = "Status must be Applied, Interview, Offer, or Rejected"
+SORT_OPTIONS = ("newest", "oldest")
+MAX_SEARCH_LENGTH = 100
 COMPANY_NAME_MAX_LENGTH = 150
 JOB_TITLE_MAX_LENGTH = 150
 LOCATION_MAX_LENGTH = 150
@@ -60,7 +63,7 @@ def validate_application(data, require_status=False):
             else:
                 cleaned["status"] = "Applied"
         elif cleaned["status"] not in ALLOWED_STATUSES:
-            errors["status"] = "Status must be Applied, Interview, Offer, or Rejected"
+            errors["status"] = INVALID_STATUS_MESSAGE
 
     if "job_url" not in errors and cleaned["job_url"] is not None:
         try:
@@ -94,3 +97,59 @@ def validate_application(data, require_status=False):
             errors[name] = f"{label} must be a real date in YYYY-MM-DD format (1900-2100)"
 
     return cleaned, errors
+
+
+def validate_status_update(data):
+    """Validate only the status field used by the dedicated PATCH endpoint."""
+    status = data.get("status") if hasattr(data, "get") else None
+    if status is None or (isinstance(status, str) and not status.strip()):
+        return None, {"status": "Status is required"}
+    if not isinstance(status, str):
+        return None, {"status": "Status must be text"}
+    if status not in ALLOWED_STATUSES:
+        return None, {"status": INVALID_STATUS_MESSAGE}
+    return status, {}
+
+
+def parse_list_filters(args):
+    """Normalize supported list query parameters and report all invalid values."""
+    filters = {"search": None, "status": None, "sort": "newest"}
+    errors = {}
+
+    search = args.get("search")
+    if search is not None:
+        if not isinstance(search, str):
+            errors["search"] = "Search must be text"
+        else:
+            search = search.strip()
+            if search:
+                if len(search) > MAX_SEARCH_LENGTH:
+                    errors["search"] = "Search must be 100 characters or fewer"
+                else:
+                    filters["search"] = search
+
+    status = args.get("status")
+    if status is not None:
+        if not isinstance(status, str):
+            errors["status"] = "Status must be text"
+        else:
+            status = status.strip()
+            if status:
+                if status not in ALLOWED_STATUSES:
+                    errors["status"] = INVALID_STATUS_MESSAGE
+                else:
+                    filters["status"] = status
+
+    sort = args.get("sort")
+    if sort is not None:
+        if not isinstance(sort, str):
+            errors["sort"] = "Sort must be newest or oldest"
+        else:
+            sort = sort.strip()
+            if sort:
+                if sort not in SORT_OPTIONS:
+                    errors["sort"] = "Sort must be newest or oldest"
+                else:
+                    filters["sort"] = sort
+
+    return filters, errors

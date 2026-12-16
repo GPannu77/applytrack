@@ -3,9 +3,15 @@ import mysql.connector
 from flask import Blueprint, current_app, jsonify, request
 
 from db import get_connection
-from validators import validate_application
+from validators import parse_list_filters, validate_application, validate_status_update
 
 applications_bp = Blueprint("applications", __name__, url_prefix="/api/applications")
+
+# ORDER BY values cannot be query parameters, so only these fixed clauses are allowed.
+APPLICATION_SORT_SQL = {
+    "newest": "application_date DESC, id DESC",
+    "oldest": "application_date ASC, id ASC",
+}
 
 
 def serialize_application(row):
@@ -28,15 +34,76 @@ def fetch_application(cursor, application_id):
 
 @applications_bp.get("")
 def list_applications():
+    filters, errors = parse_list_filters(request.args)
+    if errors:
+        return jsonify(error="Invalid query parameters", fields=errors), 400
+
+    conditions = []
+    params = []
+    if filters["search"] is not None:
+        # Escape LIKE wildcards so typing % or _ searches for those literal characters.
+        escaped_search = filters["search"].replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        search_pattern = f"%{escaped_search}%"
+        conditions.append(
+            "(company_name LIKE %s ESCAPE '!' OR job_title LIKE %s ESCAPE '!')"
+        )
+        params.extend((search_pattern, search_pattern))
+    if filters["status"] is not None:
+        conditions.append("status = %s")
+        params.append(filters["status"])
+
+    query = "SELECT * FROM applications"
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    # Use a fixed allowlist because SQL identifiers and ORDER BY clauses are not parameterized.
+    query += " ORDER BY " + APPLICATION_SORT_SQL[filters["sort"]]
+
     connection = None
     cursor = None
     try:
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM applications ORDER BY application_date DESC, id DESC")
+        cursor.execute(query, params)
         return jsonify([serialize_application(row) for row in cursor.fetchall()]), 200
     except mysql.connector.Error as error:
         current_app.logger.error("Could not list applications: %s", error)
+        return jsonify(error="Internal server error"), 500
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+@applications_bp.patch("/<int:application_id>/status")
+def update_application_status(application_id):
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="Request body must be valid JSON"), 400
+
+    status, errors = validate_status_update(body)
+    if errors:
+        return jsonify(error="Validation failed", fields=errors), 400
+
+    connection = None
+    cursor = None
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+        # Check existence explicitly because MySQL can report no changed rows for the same status.
+        if fetch_application(cursor, application_id) is None:
+            return jsonify(error="Application not found"), 404
+
+        # Only status is written; extra request fields are intentionally ignored.
+        cursor.execute(
+            "UPDATE applications SET status = %s WHERE id = %s",
+            (status, application_id),
+        )
+        connection.commit()
+        row = fetch_application(cursor, application_id)
+        return jsonify(serialize_application(row)), 200
+    except mysql.connector.Error as error:
+        current_app.logger.error("Could not update application status: %s", error)
         return jsonify(error="Internal server error"), 500
     finally:
         if cursor is not None:
