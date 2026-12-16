@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react'
-import { getApplications } from './api.js'
+import { createApplication, getApplications, updateApplication } from './api.js'
+import ApplicationForm from './components/ApplicationForm.jsx'
 import ApplicationTable from './components/ApplicationTable.jsx'
+import Modal from './components/Modal.jsx'
 
 function App() {
   const [applications, setApplications] = useState([])
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
+  const [modal, setModal] = useState(null)
+  const [modalBusy, setModalBusy] = useState(false)
 
-  // Keep a reusable reload function for later create, update, and delete actions.
   async function loadApplications() {
+    try {
+      const records = await getApplications()
+      setApplications(records)
+      setErrorMessage('')
+      setStatus('success')
+    } catch (error) {
+      setErrorMessage(error.message)
+      setStatus('error')
+    }
+  }
+
+  // Quiet refresh keeps the current table visible while the server returns new rows.
+  async function refreshApplications() {
     try {
       const records = await getApplications()
       setApplications(records)
@@ -23,7 +39,6 @@ function App() {
   useEffect(() => {
     let ignore = false
 
-    // Keep the initial request here so a cleaned-up StrictMode run cannot update state.
     getApplications()
       .then((records) => {
         if (!ignore) {
@@ -49,9 +64,29 @@ function App() {
     await loadApplications()
   }
 
+  async function handleSave(data) {
+    const editing = modal?.mode === 'edit'
+    try {
+      if (editing) {
+        await updateApplication(modal.application.id, data)
+      } else {
+        await createApplication(data)
+      }
+    } catch (error) {
+      if (editing && error.status === 404) void refreshApplications()
+      throw error
+    }
+
+    setModal(null)
+    setModalBusy(false)
+    await refreshApplications()
+  }
+
   const countLabel = applications.length === 1
     ? '1 application'
     : `${applications.length} applications`
+  const modalTitle = modal?.mode === 'edit' ? 'Edit application' : 'Add application'
+  const modalKey = modal?.mode === 'edit' ? `edit-${modal.application.id}` : 'add'
 
   return (
     <main className="container">
@@ -62,23 +97,40 @@ function App() {
 
       <section className="card" aria-labelledby="applications-title">
         <div className="section-heading">
-          <h2 id="applications-title">Applications</h2>
-          {status === 'success' && <p className="muted count">{countLabel}</p>}
+          <div className="section-title-group">
+            <h2 id="applications-title">Applications</h2>
+            {status === 'success' && <p className="muted count">{countLabel}</p>}
+          </div>
+          <button className="btn btn-primary" type="button"
+            onClick={() => { setModalBusy(false); setModal({ mode: 'add' }) }}>
+            Add application
+          </button>
         </div>
         {status === 'loading' && <p className="message" role="status">Loading applications...</p>}
         {status === 'error' && (
           <div>
             <p className="message message-error" role="alert">{errorMessage}</p>
-            <button type="button" onClick={tryAgain}>Try again</button>
+            <button className="btn btn-primary" type="button" onClick={tryAgain}>Try again</button>
           </div>
         )}
         {status === 'success' && applications.length === 0 && (
           <p className="message">No applications yet.</p>
         )}
         {status === 'success' && applications.length > 0 && (
-          <ApplicationTable applications={applications} />
+          <ApplicationTable applications={applications}
+            onEdit={(application) => { setModalBusy(false); setModal({ mode: 'edit', application }) }} />
         )}
       </section>
+
+      {modal && (
+        <Modal key={modalKey} title={modalTitle} busy={modalBusy}
+          onClose={() => { if (!modalBusy) { setModal(null); setModalBusy(false) } }}>
+          <ApplicationForm application={modal.mode === 'edit' ? modal.application : null}
+            onSubmit={handleSave}
+            onCancel={() => { setModal(null); setModalBusy(false) }}
+            onBusyChange={setModalBusy} />
+        </Modal>
+      )}
     </main>
   )
 }

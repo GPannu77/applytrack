@@ -1,5 +1,4 @@
-// Build a local date from its parts because parsing an ISO string as UTC can
-// display the previous calendar day in North American time zones.
+// Format calendar dates from local parts so they do not shift across time zones.
 export function formatDate(isoDate) {
   if (!isoDate) return '—'
 
@@ -10,4 +9,13 @@ export function formatDate(isoDate) {
     day: 'numeric',
     year: 'numeric',
   })
+}
+
+// Avoid toISOString here because its UTC date can be tomorrow in North America.
+export function todayIso() {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
