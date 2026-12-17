@@ -4,7 +4,9 @@ from datetime import date
 from urllib.parse import urlparse
 
 # Named limits keep API rules easy to review and reuse.
-ALLOWED_STATUSES = ("Applied", "Interview", "Offer", "Rejected")
+STATUSES = ("Applied", "Interview", "Offer", "Rejected")
+# Keep the older internal name as an alias so existing validation stays unchanged.
+ALLOWED_STATUSES = STATUSES
 INVALID_STATUS_MESSAGE = "Status must be Applied, Interview, Offer, or Rejected"
 SORT_OPTIONS = ("newest", "oldest")
 MAX_SEARCH_LENGTH = 100

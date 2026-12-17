@@ -173,3 +173,28 @@ td a { color: var(--primary); text-decoration: underline; text-underline-offset:
   .filter-search { min-width: 100%; }
   .clear-filters { align-self: flex-start; }
 }
+
+.dashboard-section { margin-bottom: var(--space-3); }
+.dashboard-section > h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+.stat-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+.stat-card { min-width: 0; padding: var(--space-2); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius); background: var(--card-bg); box-shadow: 0 4px 14px rgb(31 41 55 / 5%); }
+.stat-card-interview { border-left-color: var(--status-interview); }
+.stat-card-offer { border-left-color: var(--status-offer); }
+.stat-card-rejected { border-left-color: var(--status-rejected); }
+.stat-label { margin: 0; color: var(--muted-text); font-size: 0.85rem; }
+.stat-value { margin: 0.35rem 0 0; color: var(--text); font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.status-breakdown { margin-top: var(--space-3); }
+.breakdown-bar { display: flex; gap: 3px; width: 100%; height: 14px; overflow: hidden; border-radius: 999px; background: #e7ebf0; }
+.breakdown-bar-empty { background: #e7ebf0; }
+.breakdown-segment { flex-basis: 0; min-width: 6px; height: 100%; }
+.status-applied { background: var(--status-applied); }
+.status-interview { background: var(--status-interview); }
+.status-offer { background: var(--status-offer); }
+.status-rejected { background: var(--status-rejected); }
+.breakdown-empty-text { margin: var(--space-1) 0 0; color: var(--muted-text); font-size: 0.9rem; }
+.breakdown-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.breakdown-legend li { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted-text); font-size: 0.85rem; }
+.breakdown-legend strong { color: var(--text); }
+.legend-swatch { width: 0.65rem; height: 0.65rem; flex: 0 0 auto; border-radius: 50%; }
+.dashboard-loading { margin: var(--space-3) 0 0; color: var(--muted-text); font-size: 0.9rem; }
+.dashboard-error { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); padding: 0.75rem; border: 1px solid #efc5c3; border-radius: 0.45rem; color: var(--danger); background: #fff5f4; }

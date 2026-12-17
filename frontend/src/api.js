@@ -50,6 +50,10 @@ export function getApplications(filters = {}) {
   return request(`/api/applications${queryString ? `?${queryString}` : ''}`)
 }
 
+export function getDashboard() {
+  return request('/api/dashboard')
+}
+
 export function getApplication(id) {
   return request(`/api/applications/${id}`)
 }

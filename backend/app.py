@@ -2,11 +2,13 @@
 from flask import Flask, jsonify
 import db
 from routes.applications import applications_bp
+from routes.dashboard import dashboard_bp
 
 app = Flask(__name__)
 # Limit request size to protect the API from unexpectedly large request bodies.
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 app.register_blueprint(applications_bp)
+app.register_blueprint(dashboard_bp)
 
 
 @app.get("/api/health")

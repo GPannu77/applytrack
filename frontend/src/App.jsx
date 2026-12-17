@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   createApplication,
   deleteApplication,
+  getDashboard,
   getApplications,
   updateApplication,
   updateApplicationStatus,
@@ -9,6 +10,7 @@ import {
 import ApplicationForm from './components/ApplicationForm.jsx'
 import ApplicationTable from './components/ApplicationTable.jsx'
 import ConfirmDeleteDialog from './components/ConfirmDeleteDialog.jsx'
+import DashboardCards from './components/DashboardCards.jsx'
 import Filters from './components/Filters.jsx'
 import Modal from './components/Modal.jsx'
 
@@ -24,6 +26,8 @@ function App() {
   const [sort, setSort] = useState('newest')
   const [reloadKey, setReloadKey] = useState(0)
   const [notice, setNotice] = useState('')
+  const [stats, setStats] = useState(null)
+  const [statsError, setStatsError] = useState('')
 
   useEffect(() => {
     const timeoutId = setTimeout(() => setSearch(searchText.trim()), 300)
@@ -53,6 +57,28 @@ function App() {
       ignore = true
     }
   }, [search, statusFilter, sort, reloadKey])
+
+  useEffect(() => {
+    let ignore = false
+
+    getDashboard()
+      .then((data) => {
+        if (!ignore) {
+          setStats(data)
+          setStatsError('')
+        }
+      })
+      .catch((error) => {
+        if (!ignore) {
+          setStats(null)
+          setStatsError(error.message)
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [reloadKey])
 
   function refreshList() {
     setReloadKey((key) => key + 1)
@@ -137,6 +163,8 @@ function App() {
         <h1>ApplyTrack</h1>
         <p className="muted">Job application tracker</p>
       </header>
+
+      <DashboardCards stats={stats} error={statsError} onRetry={refreshList} />
 
       <section className="card" aria-labelledby="applications-title">
         <div className="section-heading">
