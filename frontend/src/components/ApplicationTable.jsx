@@ -1,11 +1,11 @@
 import { formatDate } from '../utils/dates.js'
-import StatusBadge from './StatusBadge.jsx'
+import StatusSelect from './StatusSelect.jsx'
 
 function displayValue(value) {
   return value ? value : '—'
 }
 
-function ApplicationTable({ applications, onEdit, onDelete }) {
+function ApplicationTable({ applications, onEdit, onDelete, onStatusChange }) {
   return (
     <div className="table-scroll">
       <table>
@@ -38,7 +38,7 @@ function ApplicationTable({ applications, onEdit, onDelete }) {
                 </td>
                 <td>{displayValue(application.location)}</td>
                 <td>{formatDate(application.application_date)}</td>
-                <td><StatusBadge status={application.status} /></td>
+                <td><StatusSelect application={application} onChange={onStatusChange} /></td>
                 <td>{formatDate(application.follow_up_date)}</td>
                 <td className="actions-cell">
                   <div className="row-actions">

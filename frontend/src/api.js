@@ -33,8 +33,21 @@ async function request(path, { method = 'GET', body } = {}) {
   return data
 }
 
-export function getApplications() {
-  return request('/api/applications')
+export function getApplications(filters = {}) {
+  const query = new URLSearchParams()
+  if (typeof filters.search === 'string' && filters.search.length > 0) {
+    query.append('search', filters.search)
+  }
+  if (typeof filters.status === 'string' && filters.status.length > 0) {
+    query.append('status', filters.status)
+  }
+  if (filters.sort !== undefined && filters.sort !== null) {
+    query.append('sort', filters.sort)
+  }
+
+  // URLSearchParams safely encodes user text such as percent signs and ampersands.
+  const queryString = query.toString()
+  return request(`/api/applications${queryString ? `?${queryString}` : ''}`)
 }
 
 export function getApplication(id) {
@@ -51,4 +64,8 @@ export function updateApplication(id, data) {
 
 export function deleteApplication(id) {
   return request(`/api/applications/${id}`, { method: 'DELETE' })
+}
+
+export function updateApplicationStatus(id, status) {
+  return request(`/api/applications/${id}/status`, { method: 'PATCH', body: { status } })
 }

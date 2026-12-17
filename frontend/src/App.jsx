@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
-import { createApplication, deleteApplication, getApplications, updateApplication } from './api.js'
+import {
+  createApplication,
+  deleteApplication,
+  getApplications,
+  updateApplication,
+  updateApplicationStatus,
+} from './api.js'
 import ApplicationForm from './components/ApplicationForm.jsx'
 import ApplicationTable from './components/ApplicationTable.jsx'
 import ConfirmDeleteDialog from './components/ConfirmDeleteDialog.jsx'
+import Filters from './components/Filters.jsx'
 import Modal from './components/Modal.jsx'
 
 function App() {
@@ -11,37 +18,24 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('')
   const [modal, setModal] = useState(null)
   const [modalBusy, setModalBusy] = useState(false)
+  const [searchText, setSearchText] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [sort, setSort] = useState('newest')
+  const [reloadKey, setReloadKey] = useState(0)
+  const [notice, setNotice] = useState('')
 
-  async function loadApplications() {
-    try {
-      const records = await getApplications()
-      setApplications(records)
-      setErrorMessage('')
-      setStatus('success')
-    } catch (error) {
-      setErrorMessage(error.message)
-      setStatus('error')
-    }
-  }
-
-  // Quiet refresh keeps the current table visible while the server returns new rows.
-  async function refreshApplications() {
-    try {
-      const records = await getApplications()
-      setApplications(records)
-      setErrorMessage('')
-      setStatus('success')
-    } catch (error) {
-      setErrorMessage(error.message)
-      setStatus('error')
-    }
-  }
+  useEffect(() => {
+    const timeoutId = setTimeout(() => setSearch(searchText.trim()), 300)
+    return () => clearTimeout(timeoutId)
+  }, [searchText])
 
   useEffect(() => {
     let ignore = false
 
-    getApplications()
+    getApplications({ search, status: statusFilter, sort })
       .then((records) => {
+        // Ignore older responses so slower requests cannot replace results for current controls.
         if (!ignore) {
           setApplications(records)
           setErrorMessage('')
@@ -58,46 +52,82 @@ function App() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [search, statusFilter, sort, reloadKey])
 
-  async function tryAgain() {
+  function refreshList() {
+    setReloadKey((key) => key + 1)
+  }
+
+  function tryAgain() {
     setStatus('loading')
-    await loadApplications()
+    refreshList()
   }
 
   async function handleSave(data) {
-    const editing = modal?.mode === 'edit'
+    const adding = modal?.mode === 'add'
     try {
-      if (editing) {
-        await updateApplication(modal.application.id, data)
-      } else {
+      if (adding) {
         await createApplication(data)
+      } else {
+        await updateApplication(modal.application.id, data)
       }
     } catch (error) {
-      if (editing && error.status === 404) void refreshApplications()
+      if (!adding && error.status === 404) refreshList()
       throw error
     }
 
     setModal(null)
     setModalBusy(false)
-    await refreshApplications()
+    setNotice('')
+    if (adding) {
+      setSearchText('')
+      setSearch('')
+      setStatusFilter('')
+    }
+    refreshList()
   }
 
   async function handleDelete(application) {
     try {
       await deleteApplication(application.id)
     } catch (error) {
-      // A 404 means it was already deleted, which is the outcome we wanted.
+      // Treat 404 as success because the row is already gone from the server.
       if (error.status !== 404) throw error
     }
 
     setModal(null)
-    await refreshApplications()
+    setNotice('')
+    refreshList()
   }
 
-  const countLabel = applications.length === 1
-    ? '1 application'
-    : `${applications.length} applications`
+  async function handleStatusChange(application, newStatus) {
+    try {
+      const updated = await updateApplicationStatus(application.id, newStatus)
+      setApplications((current) => current.map((row) => row.id === updated.id ? updated : row))
+      setNotice('')
+      refreshList()
+    } catch (error) {
+      if (error.status === 404) {
+        setNotice(`"${application.company_name}" no longer exists. The list has been refreshed.`)
+        refreshList()
+      } else {
+        setNotice(`Could not update the status for ${application.company_name}: ${error.message}`)
+      }
+    }
+  }
+
+  function clearFilters() {
+    setSearchText('')
+    setSearch('')
+    setStatusFilter('')
+  }
+
+  const filtersActive = search !== '' || statusFilter !== ''
+  const canClear = searchText.trim() !== '' || statusFilter !== ''
+  const countLabel = applications.length === 1 ? '1' : applications.length
+  const countText = filtersActive
+    ? `${countLabel} matching ${applications.length === 1 ? 'application' : 'applications'}`
+    : `${countLabel} ${applications.length === 1 ? 'application' : 'applications'}`
   const modalTitle = modal?.mode === 'edit' ? 'Edit application' : 'Add application'
   const modalKey = modal?.mode === 'edit' ? `edit-${modal.application.id}` : 'add'
 
@@ -112,13 +142,34 @@ function App() {
         <div className="section-heading">
           <div className="section-title-group">
             <h2 id="applications-title">Applications</h2>
-            {status === 'success' && <p className="muted count">{countLabel}</p>}
+            {status === 'success' && <p className="muted count">{countText}</p>}
           </div>
           <button className="btn btn-primary" type="button"
             onClick={() => { setModalBusy(false); setModal({ mode: 'add' }) }}>
             Add application
           </button>
         </div>
+
+        <Filters
+          searchText={searchText}
+          onSearchTextChange={setSearchText}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          sort={sort}
+          onSortChange={setSort}
+          canClear={canClear}
+          onClear={clearFilters}
+        />
+
+        {notice && (
+          <div className="notice" role="alert">
+            <span>{notice}</span>
+            <button className="btn btn-danger-quiet btn-small" type="button" onClick={() => setNotice('')}>
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {status === 'loading' && <p className="message" role="status">Loading applications...</p>}
         {status === 'error' && (
           <div>
@@ -127,12 +178,20 @@ function App() {
           </div>
         )}
         {status === 'success' && applications.length === 0 && (
-          <p className="message">No applications yet.</p>
+          filtersActive ? (
+            <div className="empty-state">
+              <p>No applications match your search or filter.</p>
+              <button className="btn btn-secondary btn-small" type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          ) : <p className="message">No applications yet.</p>
         )}
         {status === 'success' && applications.length > 0 && (
           <ApplicationTable applications={applications}
             onEdit={(application) => { setModalBusy(false); setModal({ mode: 'edit', application }) }}
-            onDelete={(application) => setModal({ mode: 'delete', application })} />
+            onDelete={(application) => setModal({ mode: 'delete', application })}
+            onStatusChange={handleStatusChange} />
         )}
       </section>
 

@@ -109,3 +109,67 @@ td a { color: var(--primary); text-decoration: underline; text-underline-offset:
 .actions-cell { white-space: nowrap; }
 .delete-content > p { margin: 0 0 var(--space-2); }
 .delete-footer { display: flex; justify-content: flex-end; gap: var(--space-1); margin-top: var(--space-3); }
+
+.filters-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.filter-control { display: flex; flex-direction: column; gap: 0.35rem; }
+.filter-control label { font-size: 0.85rem; font-weight: 600; }
+.filter-control input, .filter-control select {
+  min-height: 2.65rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--text);
+  background: #fff;
+  font: inherit;
+}
+.filter-search { flex: 1 1 220px; min-width: 220px; }
+.filter-search input { width: 100%; }
+.filter-status select { min-width: 150px; }
+.filter-sort select { min-width: 190px; }
+.clear-filters { margin-bottom: 0.05rem; }
+
+.status-select {
+  max-width: 140px;
+  padding: 0.3rem 1.7rem 0.3rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-select:focus-visible { outline: 3px solid #9bb8f5; outline-offset: 2px; }
+.status-select:disabled { cursor: wait; opacity: 0.65; }
+.status-select-applied { color: var(--status-applied); background: var(--status-applied-bg); }
+.status-select-interview { color: var(--status-interview); background: var(--status-interview-bg); }
+.status-select-offer { color: var(--status-offer); background: var(--status-offer-bg); }
+.status-select-rejected { color: var(--status-rejected); background: var(--status-rejected-bg); }
+.status-select-unknown { color: var(--status-unknown); background: var(--status-unknown-bg); }
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 0.75rem;
+  border: 1px solid #efc5c3;
+  border-radius: 0.45rem;
+  color: var(--danger);
+  background: #fff5f4;
+}
+.notice .btn { flex: 0 0 auto; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-3); color: var(--muted-text); text-align: center; }
+.empty-state p { margin: 0; }
+
+@media (max-width: 650px) {
+  .filters-toolbar { align-items: stretch; }
+  .filter-control { flex: 1 1 100%; }
+  .filter-search { min-width: 100%; }
+  .clear-filters { align-self: flex-start; }
+}
