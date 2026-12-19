@@ -12,6 +12,7 @@ import ApplicationTable from './components/ApplicationTable.jsx'
 import ConfirmDeleteDialog from './components/ConfirmDeleteDialog.jsx'
 import DashboardCards from './components/DashboardCards.jsx'
 import Filters from './components/Filters.jsx'
+import Logo from './components/Logo.jsx'
 import Modal from './components/Modal.jsx'
 
 function App() {
@@ -158,11 +159,15 @@ function App() {
   const modalKey = modal?.mode === 'edit' ? `edit-${modal.application.id}` : 'add'
 
   return (
-    <main className="container">
-      <header className="page-header">
-        <h1>ApplyTrack</h1>
-        <p className="muted">Job application tracker</p>
+    <>
+      <header className="app-header">
+        <div className="container app-header-inner">
+          <Logo />
+          <h1>ApplyTrack</h1>
+          <span className="app-tagline">Job application tracker</span>
+        </div>
       </header>
+      <main className="container">
 
       <DashboardCards stats={stats} error={statsError} onRetry={refreshList} />
 
@@ -238,7 +243,8 @@ function App() {
             onBusyChange={setModalBusy} />
         </Modal>
       )}
-    </main>
+      </main>
+    </>
   )
 }
 
