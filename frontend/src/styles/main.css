@@ -12,6 +12,10 @@
   --primary: #3157a4;
   --success: #176b3a;
   --danger: #a32929;
+  --followup-overdue: var(--danger);
+  --followup-overdue-bg: #fde8e7;
+  --followup-soon: #96430b;
+  --followup-soon-bg: #ffedd5;
   --status-applied: #174a8b;
   --status-applied-bg: #e5efff;
   --status-interview: #805400;
@@ -198,3 +202,9 @@ td a { color: var(--primary); text-decoration: underline; text-underline-offset:
 .legend-swatch { width: 0.65rem; height: 0.65rem; flex: 0 0 auto; border-radius: 50%; }
 .dashboard-loading { margin: var(--space-3) 0 0; color: var(--muted-text); font-size: 0.9rem; }
 .dashboard-error { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); padding: 0.75rem; border: 1px solid #efc5c3; border-radius: 0.45rem; color: var(--danger); background: #fff5f4; }
+
+.followup-indicator { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; }
+.followup-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.followup-overdue { color: var(--followup-overdue); background: var(--followup-overdue-bg); }
+.followup-soon { color: var(--followup-soon); background: var(--followup-soon-bg); }
+.followup-detail { margin-left: 0.15rem; color: var(--muted-text); font-size: 0.75rem; }

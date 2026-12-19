@@ -6,3 +6,6 @@ export const SORT_OPTIONS = [
 ]
 
 export const SEARCH_MAX_LENGTH = 100
+
+export const FOLLOW_UP_STATUSES = ['Applied', 'Interview']
+export const DUE_SOON_DAYS = 7

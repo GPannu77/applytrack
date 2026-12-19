@@ -1,11 +1,19 @@
 import { formatDate } from '../utils/dates.js'
+import FollowUpBadge from './FollowUpBadge.jsx'
 import StatusSelect from './StatusSelect.jsx'
 
 function displayValue(value) {
   return value ? value : '—'
 }
 
+function currentLocalDate() {
+  return new Date()
+}
+
 function ApplicationTable({ applications, onEdit, onDelete, onStatusChange }) {
+  // Every row should use the same local date, even if midnight occurs during rendering.
+  const today = currentLocalDate()
+
   return (
     <div className="table-scroll">
       <table>
@@ -39,7 +47,10 @@ function ApplicationTable({ applications, onEdit, onDelete, onStatusChange }) {
                 <td>{displayValue(application.location)}</td>
                 <td>{formatDate(application.application_date)}</td>
                 <td><StatusSelect application={application} onChange={onStatusChange} /></td>
-                <td>{formatDate(application.follow_up_date)}</td>
+                <td>
+                  {formatDate(application.follow_up_date)}
+                  <FollowUpBadge application={application} today={today} />
+                </td>
                 <td className="actions-cell">
                   <div className="row-actions">
                     <button className="btn btn-secondary btn-small" type="button"
