@@ -206,6 +206,8 @@ tbody tr:last-child td { border-bottom: 0; }
 /* Modal */
 .modal { width: calc(100% - 32px); max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-lg); }
 .modal::backdrop { background: rgba(17, 24, 39, 0.5); }
+/* The native dialog traps focus, and locking the page keeps the background still. */
+body:has(dialog[open]) { overflow: hidden; }
 .modal-content { padding: var(--space-5); }
 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); margin-bottom: var(--space-5); border-bottom: 1px solid var(--color-border); }
 .close-button { width: 40px; padding: var(--space-1); font-size: 24px; }
@@ -233,17 +235,118 @@ tbody tr:last-child td { border-bottom: 0; }
 /* Utilities and responsive layout */
 .muted, .count { color: var(--color-text-muted); }
 .count { margin: 0; font-size: 14px; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* CSS variables cannot be used in media queries. Keep the phone breakpoint at 640px. */
 @media (max-width: 640px) {
   .container { padding-inline: var(--space-4); }
   .app-tagline { display: none; }
   main.container { padding-block: var(--space-5) var(--space-6); }
-  .section-heading { padding: var(--space-4); }
-  .filters-toolbar { padding: 0 var(--space-4) var(--space-4); }
-  .filter-control { flex: 1 1 100%; }
+  .section-heading { align-items: stretch; flex-direction: column; padding: var(--space-4); }
+  .section-heading > .btn, .clear-filters { width: 100%; min-height: 44px; }
+  .filters-toolbar { align-items: stretch; flex-direction: column; padding: 0 var(--space-4) var(--space-4); }
+  .filter-control { flex: none; width: 100%; }
+  .clear-filters { margin: 0; }
+  .stat-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-card-total { grid-column: 1 / -1; }
+  .stat-value { font-size: 28px; }
+
+  /* Keep the header available to screen readers while showing each row as a card. */
+  .table-scroll { padding: var(--space-3); background: var(--color-surface-muted); }
+  .table-scroll table, .table-scroll thead, .table-scroll tbody,
+  .table-scroll tr, .table-scroll td { display: block; }
+  .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .table-scroll tbody tr {
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .table-scroll tbody tr + tr { margin-top: var(--space-3); }
+  .table-scroll td { min-width: 0; padding: 0; border: 0; white-space: normal; }
+  .cell-company, .cell-title, .cell-value { overflow-wrap: anywhere; }
+  .cell-company { font-size: 16px; font-weight: 600; }
+  .cell-title { margin-bottom: var(--space-2); color: var(--color-text-muted); }
+  .table-scroll td[data-label] {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    padding-block: var(--space-2);
+  }
+  .table-scroll td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .cell-value, .row-actions { min-width: 0; }
+  .table-scroll .cell-actions { display: flex; margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+  .cell-actions .row-actions, .cell-actions .btn { flex: 1; }
+  .cell-actions .btn { min-height: 44px; }
+
+  .form-field input, .form-field select, .form-field textarea,
+  .filter-control input, .filter-control select { min-height: 44px; font-size: 16px; }
+  .form-field input[type="date"] { width: 100%; min-width: 0; max-width: 100%; }
   .application-form, .application-form:has(> .form-error) { grid-template-areas: none; grid-template-columns: minmax(0, 1fr); }
   .field-company, .field-title, .field-location, .field-url, .field-application-date,
   .field-follow-up-date, .field-status, .field-notes, .form-footer, .form-error { grid-area: auto; }
+
+  /* The form fills the phone screen while its header and actions remain reachable. */
+  .modal:not(.modal-sm) {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .modal:not(.modal-sm) .modal-content { display: flex; flex-direction: column; height: 100%; overflow-y: auto; padding: var(--space-4); }
+  .modal:not(.modal-sm) .modal-header { position: sticky; top: 0; z-index: 1; background: var(--color-surface); }
+  .form-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .form-footer .btn, .modal-sm .delete-footer .btn { flex: 1; min-height: 44px; }
+  .modal-sm { width: calc(100% - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); margin: auto; }
+  .message, .empty-state, .dashboard-loading, .notice, .dashboard-error, .form-error { padding: var(--space-5); }
+  .card > div:has(> .message-error) { margin: var(--space-4); padding: var(--space-5); }
 }
-@media (max-width: 260px) {
-  .stat-card-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* Touch devices need larger targets even when their screens are wider. */
+@media (pointer: coarse) {
+  .btn, .btn-small, .status-select, .close-button,
+  .form-field input, .form-field select, .form-field textarea,
+  .filter-control input, .filter-control select { min-height: 44px; }
+  .close-button { min-width: 44px; }
 }

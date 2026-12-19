@@ -19,7 +19,7 @@ function ConfirmDeleteDialog({ application, onConfirm, onCancel }) {
   }
 
   return (
-    <Modal title="Delete application?" onClose={onCancel} busy={deleting}>
+    <Modal title="Delete application?" onClose={onCancel} busy={deleting} size="sm">
       <div className="delete-content">
         <p>
           <strong>{application.company_name}</strong> — <strong>{application.job_title}</strong>

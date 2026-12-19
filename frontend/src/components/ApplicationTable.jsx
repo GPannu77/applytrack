@@ -16,42 +16,46 @@ function ApplicationTable({ applications, onEdit, onDelete, onStatusChange }) {
 
   return (
     <div className="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Company</th>
-            <th scope="col">Job title</th>
-            <th scope="col">Location</th>
-            <th scope="col">Applied</th>
-            <th scope="col">Status</th>
-            <th scope="col">Follow-up</th>
-            <th scope="col">Actions</th>
+      {/* Phone styles change table display values, so explicit roles preserve table semantics. */}
+      <table role="table">
+        <caption className="visually-hidden">Job applications</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Company</th>
+            <th scope="col" role="columnheader">Job title</th>
+            <th scope="col" role="columnheader">Location</th>
+            <th scope="col" role="columnheader">Applied</th>
+            <th scope="col" role="columnheader">Status</th>
+            <th scope="col" role="columnheader">Follow-up</th>
+            <th scope="col" role="columnheader">Actions</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {applications.map((application) => {
             const safeJobUrl = /^https?:\/\//.test(application.job_url || '')
             const editLabel = `Edit ${application.company_name}, ${application.job_title}`
             const deleteLabel = `Delete ${application.company_name}, ${application.job_title}`
 
             return (
-              <tr key={application.id}>
-                <td>{displayValue(application.company_name)}</td>
-                <td>
+              <tr key={application.id} role="row">
+                <td className="cell-company" role="cell">{displayValue(application.company_name)}</td>
+                <td className="cell-title" role="cell">
                   {safeJobUrl ? (
                     <a href={application.job_url} target="_blank" rel="noopener noreferrer">
                       {displayValue(application.job_title)}
                     </a>
                   ) : displayValue(application.job_title)}
                 </td>
-                <td>{displayValue(application.location)}</td>
-                <td>{formatDate(application.application_date)}</td>
-                <td><StatusSelect application={application} onChange={onStatusChange} /></td>
-                <td>
-                  {formatDate(application.follow_up_date)}
-                  <FollowUpBadge application={application} today={today} />
+                <td data-label="Location" role="cell"><span className="cell-value">{displayValue(application.location)}</span></td>
+                <td data-label="Applied" role="cell"><span className="cell-value">{formatDate(application.application_date)}</span></td>
+                <td data-label="Status" role="cell"><span className="cell-value"><StatusSelect application={application} onChange={onStatusChange} /></span></td>
+                <td data-label="Follow-up" role="cell">
+                  <span className="cell-value">
+                    {formatDate(application.follow_up_date)}
+                    <FollowUpBadge application={application} today={today} />
+                  </span>
                 </td>
-                <td className="actions-cell">
+                <td className="cell-actions" role="cell">
                   <div className="row-actions">
                     <button className="btn btn-secondary btn-small" type="button"
                       aria-label={editLabel} onClick={() => onEdit(application)}>

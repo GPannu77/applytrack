@@ -175,7 +175,7 @@ function App() {
         <div className="section-heading">
           <div className="section-title-group">
             <h2 id="applications-title">Applications</h2>
-            {status === 'success' && <p className="muted count">{countText}</p>}
+            {status === 'success' && <p className="muted count" role="status">{countText}</p>}
           </div>
           <button className="btn btn-primary" type="button"
             onClick={() => { setModalBusy(false); setModal({ mode: 'add' }) }}>
