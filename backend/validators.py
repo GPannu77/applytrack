@@ -104,10 +104,13 @@ def validate_application(data, require_status=False):
 def validate_status_update(data):
     """Validate only the status field used by the dedicated PATCH endpoint."""
     status = data.get("status") if hasattr(data, "get") else None
-    if status is None or (isinstance(status, str) and not status.strip()):
+    if status is None:
         return None, {"status": "Status is required"}
     if not isinstance(status, str):
         return None, {"status": "Status must be text"}
+    status = status.strip()
+    if not status:
+        return None, {"status": "Status is required"}
     if status not in ALLOWED_STATUSES:
         return None, {"status": INVALID_STATUS_MESSAGE}
     return status, {}

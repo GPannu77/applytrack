@@ -101,6 +101,9 @@ def update_application_status(application_id):
         )
         connection.commit()
         row = fetch_application(cursor, application_id)
+        # Another request may have deleted the row after the commit.
+        if row is None:
+            return jsonify(error="Application not found"), 404
         return jsonify(serialize_application(row)), 200
     except mysql.connector.Error as error:
         current_app.logger.error("Could not update application status: %s", error)
@@ -166,6 +169,9 @@ def update_application(application_id):
         )
         connection.commit()
         row = fetch_application(cursor, application_id)
+        # Another request may have deleted the row after the commit.
+        if row is None:
+            return jsonify(error="Application not found"), 404
         return jsonify(serialize_application(row)), 200
     except mysql.connector.Error as error:
         current_app.logger.error("Could not update application: %s", error)
@@ -226,9 +232,13 @@ def create_application():
             ),
         )
         new_id = cursor.lastrowid
+        # Read before committing so a failed read does not leave a saved row behind.
+        row = fetch_application(cursor, new_id)
+        if row is None:
+            current_app.logger.error("Could not fetch newly created application")
+            return jsonify(error="Internal server error"), 500
         connection.commit()
-        cursor.execute("SELECT * FROM applications WHERE id = %s", (new_id,))
-        return jsonify(serialize_application(cursor.fetchone())), 201
+        return jsonify(serialize_application(row)), 201
     except mysql.connector.Error as error:
         current_app.logger.error("Could not create application: %s", error)
         return jsonify(error="Internal server error"), 500
