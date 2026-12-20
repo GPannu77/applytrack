@@ -187,13 +187,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .row-actions { display: flex; align-items: center; gap: var(--space-2); }
 
 /* Badges and status controls */
-.badge, .status-select, .followup-badge { border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
-.badge, .followup-badge { display: inline-block; padding: var(--space-1) var(--space-3); }
-.badge-applied, .status-select-applied { color: var(--status-applied-fg); background: var(--status-applied-bg); }
-.badge-interview, .status-select-interview { color: var(--status-interview-fg); background: var(--status-interview-bg); }
-.badge-offer, .status-select-offer { color: var(--status-offer-fg); background: var(--status-offer-bg); }
-.badge-rejected, .status-select-rejected { color: var(--status-rejected-fg); background: var(--status-rejected-bg); }
-.badge-unknown, .status-select-unknown { color: var(--color-text-muted); background: var(--color-surface-muted); }
+.status-select, .followup-badge { border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
+.followup-badge { display: inline-block; padding: var(--space-1) var(--space-3); }
+.status-select-applied { color: var(--status-applied-fg); background: var(--status-applied-bg); }
+.status-select-interview { color: var(--status-interview-fg); background: var(--status-interview-bg); }
+.status-select-offer { color: var(--status-offer-fg); background: var(--status-offer-bg); }
+.status-select-rejected { color: var(--status-rejected-fg); background: var(--status-rejected-bg); }
+.status-select-unknown { color: var(--color-text-muted); background: var(--color-surface-muted); }
 /* Keep the native select arrow so status remains clearly editable. */
 .status-select { max-width: 100%; padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3); border: 1px solid currentColor; cursor: pointer; }
 .status-select:disabled { opacity: 0.55; cursor: wait; }

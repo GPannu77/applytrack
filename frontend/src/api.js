@@ -54,10 +54,6 @@ export function getDashboard() {
   return request('/api/dashboard')
 }
 
-export function getApplication(id) {
-  return request(`/api/applications/${id}`)
-}
-
 export function createApplication(data) {
   return request('/api/applications', { method: 'POST', body: data })
 }

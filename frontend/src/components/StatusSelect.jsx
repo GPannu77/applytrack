@@ -10,7 +10,9 @@ const statusClassNames = {
 
 function StatusSelect({ application, onChange }) {
   const [pendingStatus, setPendingStatus] = useState(null)
-  const className = statusClassNames[application.status] || 'status-select-unknown'
+  // Match the color to the value shown while a change is being saved.
+  const displayedStatus = pendingStatus ?? application.status
+  const className = statusClassNames[displayedStatus] || 'status-select-unknown'
 
   async function handleChange(event) {
     const newStatus = event.target.value
@@ -29,7 +31,7 @@ function StatusSelect({ application, onChange }) {
     <select
       className={`status-select ${className}`}
       aria-label={`Status for ${application.company_name}, ${application.job_title}`}
-      value={pendingStatus ?? application.status}
+      value={displayedStatus}
       onChange={handleChange}
       disabled={pendingStatus !== null}
     >

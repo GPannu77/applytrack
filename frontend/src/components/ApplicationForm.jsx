@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { STATUSES } from '../constants.js'
 import { todayIso } from '../utils/dates.js'
 
@@ -21,12 +21,25 @@ function formValues(application) {
   }
 }
 
+// Keep this order in sync with the fields below for keyboard navigation.
+const fieldOrder = ['company_name', 'job_title', 'location', 'job_url', 'application_date', 'follow_up_date', 'status', 'notes']
+
 function ApplicationForm({ application, onSubmit, onCancel, onBusyChange }) {
   const [values, setValues] = useState(() => formValues(application))
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const idPrefix = useId()
+  const formRef = useRef(null)
+  const focusPending = useRef(false)
+
+  useEffect(() => {
+    // Wait until errors are rendered and inputs are enabled before moving focus.
+    if (!focusPending.current || saving) return
+    focusPending.current = false
+    const firstInvalid = fieldOrder.find((name) => fieldErrors[name])
+    if (firstInvalid) formRef.current?.elements.namedItem(firstInvalid)?.focus()
+  }, [fieldErrors, saving])
 
   function updateField(event) {
     const { name, value } = event.target
@@ -41,6 +54,7 @@ function ApplicationForm({ application, onSubmit, onCancel, onBusyChange }) {
     if (!values.company_name.trim()) requiredErrors.company_name = 'Company name is required'
     if (!values.job_title.trim()) requiredErrors.job_title = 'Job title is required'
     if (!values.application_date.trim()) requiredErrors.application_date = 'Application date is required'
+    focusPending.current = Object.keys(requiredErrors).length > 0
     setFieldErrors(requiredErrors)
     setFormError('')
     if (Object.keys(requiredErrors).length > 0) return
@@ -54,6 +68,7 @@ function ApplicationForm({ application, onSubmit, onCancel, onBusyChange }) {
       setSaving(false)
       onBusyChange(false)
       if (error.fields && typeof error.fields === 'object' && !Array.isArray(error.fields)) {
+        focusPending.current = true
         setFieldErrors(error.fields)
         setFormError('Please fix the highlighted fields.')
       } else {
@@ -81,7 +96,7 @@ function ApplicationForm({ application, onSubmit, onCancel, onBusyChange }) {
   }
 
   return (
-    <form className="application-form" noValidate onSubmit={handleSubmit}>
+    <form ref={formRef} className="application-form" noValidate onSubmit={handleSubmit}>
       {formError && <p className="form-error" role="alert">{formError}</p>}
       <div className="form-field field-company">
         <label htmlFor={`${idPrefix}-company_name`}>Company <span aria-hidden="true">*</span></label>
@@ -108,17 +123,17 @@ function ApplicationForm({ application, onSubmit, onCancel, onBusyChange }) {
         <input {...fieldProps('application_date')} type="date" required />
         {fieldError('application_date')}
       </div>
+      <div className="form-field field-follow-up-date">
+        <label htmlFor={`${idPrefix}-follow_up_date`}>Follow-up date</label>
+        <input {...fieldProps('follow_up_date')} type="date" />
+        {fieldError('follow_up_date')}
+      </div>
       <div className="form-field field-status">
         <label htmlFor={`${idPrefix}-status`}>Status</label>
         <select {...fieldProps('status')}>
           {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
         </select>
         {fieldError('status')}
-      </div>
-      <div className="form-field field-follow-up-date">
-        <label htmlFor={`${idPrefix}-follow_up_date`}>Follow-up date</label>
-        <input {...fieldProps('follow_up_date')} type="date" />
-        {fieldError('follow_up_date')}
       </div>
       <div className="form-field field-notes">
         <label htmlFor={`${idPrefix}-notes`}>Notes</label>

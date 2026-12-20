@@ -32,7 +32,7 @@ function ApplicationTable({ applications, onEdit, onDelete, onStatusChange }) {
         </thead>
         <tbody role="rowgroup">
           {applications.map((application) => {
-            const safeJobUrl = /^https?:\/\//.test(application.job_url || '')
+            const safeJobUrl = /^https?:\/\//i.test(application.job_url || '')
             const editLabel = `Edit ${application.company_name}, ${application.job_title}`
             const deleteLabel = `Delete ${application.company_name}, ${application.job_title}`
 
