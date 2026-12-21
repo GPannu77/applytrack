@@ -4,19 +4,19 @@ ApplyTrack is a local job application tracker with a React interface and a Flask
 
 ## Screenshots
 
-![Desktop dashboard](docs/screenshots/dashboard.png.png)
+![Desktop dashboard](docs/screenshots/dashboard.png)
 
 Desktop dashboard and application list.
 
-![Add application form](docs/screenshots/add-application.png.png)
+![Add application form](docs/screenshots/add-application.png)
 
 The form for adding an application.
 
-![Search and filter controls](docs/screenshots/search-filter.png.png)
+![Search and filter controls](docs/screenshots/search-filter.png)
 
 Search and status filters for the application list.
 
-![Mobile application view](docs/screenshots/mobile.png.png)
+![Mobile application view](docs/screenshots/mobile.png)
 
 The responsive card view on a phone.
 
